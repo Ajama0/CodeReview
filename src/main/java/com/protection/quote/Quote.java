@@ -1,31 +1,13 @@
 package com.protection.quote;
 
-public class Quote {
+import java.math.BigDecimal;
+import java.util.Comparator;
 
-    private final String insurerName;
-    private final double monthlyPremium;
-    private final int rating;
+public record Quote(String insurerName, BigDecimal monthlyPremium, int rating) {
 
-    public Quote(String insurerName, double monthlyPremium, int rating) {
-        this.insurerName = insurerName;
-        this.monthlyPremium = monthlyPremium;
-        this.rating = rating;
-    }
-
-    public String getInsurerName() {
-        return insurerName;
-    }
-
-    public double getMonthlyPremium() {
-        return monthlyPremium;
-    }
-
-    public int getRating() {
-        return rating;
-    }
-
-    @Override
-    public String toString() {
-        return insurerName + " £" + monthlyPremium;
-    }
+    /** SPEC 7: cheapest, then higher rating, then name A to Z. */
+    public static final Comparator<Quote> BEST_FIRST = Comparator
+            .comparing(Quote::monthlyPremium)
+            .thenComparing(Comparator.comparingInt(Quote::rating).reversed())
+            .thenComparing(Quote::insurerName);
 }

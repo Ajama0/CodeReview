@@ -1,41 +1,28 @@
 package com.protection.quote;
 
+import com.protection.quote.underwriting.Decision;
+
+import java.time.Instant;
 import java.util.List;
+import java.util.Optional;
 
-public class QuoteResponse {
+/** Immutable: callers can't change what is stored or cached (SPEC 10). */
+public record QuoteResponse(
+        Optional<String> reference,
+        Instant createdAt,
+        Decision decision,
+        List<String> reasons,
+        List<Quote> quotes,
+        List<UnavailableInsurer> unavailableInsurers) {
 
-    private final Decision decision;
-    private final List<String> reasons;
-    private final List<Quote> quotes;
-    private final List<String> unavailableInsurers;
-    private final boolean referred;
-
-    public QuoteResponse(Decision decision, List<String> reasons, List<Quote> quotes,
-                         List<String> unavailableInsurers, boolean referred) {
-        this.decision = decision;
-        this.reasons = reasons;
-        this.quotes = quotes;
-        this.unavailableInsurers = unavailableInsurers;
-        this.referred = referred;
+    public QuoteResponse {
+        reasons = List.copyOf(reasons);
+        quotes = List.copyOf(quotes);
+        unavailableInsurers = List.copyOf(unavailableInsurers);
     }
 
-    public Decision getDecision() {
-        return decision;
-    }
-
-    public List<String> getReasons() {
-        return reasons;
-    }
-
-    public List<Quote> getQuotes() {
-        return quotes;
-    }
-
-    public List<String> getUnavailableInsurers() {
-        return unavailableInsurers;
-    }
-
-    public boolean isReferred() {
-        return referred;
+    /** Derived rather than stored, so it can never disagree with the decision (SPEC 4). */
+    public boolean referred() {
+        return decision == Decision.REFER;
     }
 }

@@ -1,118 +1,122 @@
 package com.protection.quote;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
-import java.util.Objects;
 
 /**
- * The person asking for cover, as entered by the adviser. Advisers often go back and edit a field
- * (sum assured, term, smoker status) and quote again.
+ * Immutable: a record gives value-based equals and hashCode, so it is safe as a cache key, and an
+ * adviser's edit produces a new applicant instead of changing one already underwritten.
+ * Validation needs the quote date (date of birth not in the future), so it lives in
+ * {@link ApplicantValidator} rather than in the constructor.
  */
-public class Applicant {
+public record Applicant(
+        String name,
+        LocalDate dateOfBirth,
+        int heightCm,
+        double weightKg,
+        SmokerStatus smokerStatus,
+        String occupation,
+        BigDecimal sumAssured,
+        int termYears,
+        boolean pendingInvestigation,
+        CoverType coverType) {
 
-    private String name;
-    private LocalDate dateOfBirth;
-    private int heightCm;
-    private double weightKg;
-    private Boolean smoker; // null when the applicant has not said
-    private String occupation;
-    private double sumAssured;
-    private int termYears;
-
-    public Applicant(String name, LocalDate dateOfBirth, int heightCm, double weightKg, Boolean smoker,
-                     String occupation, double sumAssured, int termYears) {
-        this.name = name;
-        this.dateOfBirth = dateOfBirth;
-        this.heightCm = heightCm;
-        this.weightKg = weightKg;
-        this.smoker = smoker;
-        this.occupation = occupation;
-        this.sumAssured = sumAssured;
-        this.termYears = termYears;
+    public static Builder builder() {
+        return new Builder();
     }
 
-    public String getName() {
-        return name;
+    public Builder toBuilder() {
+        return new Builder()
+                .name(name)
+                .dateOfBirth(dateOfBirth)
+                .heightCm(heightCm)
+                .weightKg(weightKg)
+                .smokerStatus(smokerStatus)
+                .occupation(occupation)
+                .sumAssured(sumAssured)
+                .termYears(termYears)
+                .pendingInvestigation(pendingInvestigation)
+                .coverType(coverType);
     }
 
-    public void setName(String name) {
-        this.name = name;
-    }
-
-    public LocalDate getDateOfBirth() {
-        return dateOfBirth;
-    }
-
-    public void setDateOfBirth(LocalDate dateOfBirth) {
-        this.dateOfBirth = dateOfBirth;
-    }
-
-    public int getHeightCm() {
-        return heightCm;
-    }
-
-    public void setHeightCm(int heightCm) {
-        this.heightCm = heightCm;
-    }
-
-    public double getWeightKg() {
-        return weightKg;
-    }
-
-    public void setWeightKg(double weightKg) {
-        this.weightKg = weightKg;
-    }
-
-    public Boolean getSmoker() {
-        return smoker;
-    }
-
-    public void setSmoker(Boolean smoker) {
-        this.smoker = smoker;
-    }
-
-    public String getOccupation() {
-        return occupation;
-    }
-
-    public void setOccupation(String occupation) {
-        this.occupation = occupation;
-    }
-
-    public double getSumAssured() {
-        return sumAssured;
-    }
-
-    public void setSumAssured(double sumAssured) {
-        this.sumAssured = sumAssured;
-    }
-
-    public int getTermYears() {
-        return termYears;
-    }
-
-    public void setTermYears(int termYears) {
-        this.termYears = termYears;
-    }
-
-    @Override
-    public boolean equals(Object o) {
-        if (this == o) return true;
-        if (!(o instanceof Applicant)) return false;
-        Applicant that = (Applicant) o;
-        return heightCm == that.heightCm
-                && Double.compare(weightKg, that.weightKg) == 0
-                && Double.compare(sumAssured, that.sumAssured) == 0
-                && termYears == that.termYears
-                && Objects.equals(name, that.name)
-                && Objects.equals(dateOfBirth, that.dateOfBirth)
-                && Objects.equals(smoker, that.smoker)
-                && Objects.equals(occupation, that.occupation);
-    }
-
+    /** No personal data in logs (SPEC 10). */
     @Override
     public String toString() {
-        return "Applicant{name='" + name + "', dateOfBirth=" + dateOfBirth + ", heightCm=" + heightCm
-                + ", weightKg=" + weightKg + ", smoker=" + smoker + ", occupation='" + occupation
-                + "', sumAssured=" + sumAssured + ", termYears=" + termYears + '}';
+        return "Applicant[redacted]";
+    }
+
+    public static final class Builder {
+        private String name;
+        private LocalDate dateOfBirth;
+        private int heightCm;
+        private double weightKg;
+        private SmokerStatus smokerStatus = SmokerStatus.NOT_STATED;
+        private String occupation;
+        private BigDecimal sumAssured;
+        private int termYears;
+        private boolean pendingInvestigation;
+        private CoverType coverType = CoverType.LEVEL;
+
+        private Builder() {
+        }
+
+        public Builder name(String name) {
+            this.name = name;
+            return this;
+        }
+
+        public Builder dateOfBirth(LocalDate dateOfBirth) {
+            this.dateOfBirth = dateOfBirth;
+            return this;
+        }
+
+        public Builder heightCm(int heightCm) {
+            this.heightCm = heightCm;
+            return this;
+        }
+
+        public Builder weightKg(double weightKg) {
+            this.weightKg = weightKg;
+            return this;
+        }
+
+        public Builder smokerStatus(SmokerStatus smokerStatus) {
+            this.smokerStatus = smokerStatus;
+            return this;
+        }
+
+        public Builder occupation(String occupation) {
+            this.occupation = occupation;
+            return this;
+        }
+
+        public Builder sumAssured(BigDecimal sumAssured) {
+            this.sumAssured = sumAssured;
+            return this;
+        }
+
+        public Builder sumAssured(long pounds) {
+            return sumAssured(BigDecimal.valueOf(pounds));
+        }
+
+        public Builder termYears(int termYears) {
+            this.termYears = termYears;
+            return this;
+        }
+
+        public Builder pendingInvestigation(boolean pendingInvestigation) {
+            this.pendingInvestigation = pendingInvestigation;
+            return this;
+        }
+
+        public Builder coverType(CoverType coverType) {
+            this.coverType = coverType;
+            return this;
+        }
+
+        public Applicant build() {
+            return new Applicant(name, dateOfBirth, heightCm, weightKg, smokerStatus, occupation,
+                    sumAssured, termYears, pendingInvestigation, coverType);
+        }
     }
 }

@@ -3,8 +3,9 @@
 A mid-level practice project for a live Java round at an insurtech: underwriting rules and a quote
 comparison across a panel of insurers. It's plain Java, with no framework and no AI.
 
-> **On `main`, `./gradlew test` FAILS on purpose.** That's the starting point, not a broken
-> checkout.
+> **You're on the solutions branch.** The fixed code, all five features and
+> [`ANSWER_KEY.md`](ANSWER_KEY.md) are here, and `./gradlew test` is all green (95 tests). The
+> exercise itself is on `main`.
 
 ## The situation
 
