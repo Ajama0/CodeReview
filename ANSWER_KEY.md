@@ -2,7 +2,7 @@
 
 > Spoilers. Finish the exercise on `main` first.
 
-`main` has **26 planted problems**. 6 of them have a failing test, and the rest only show up when
+`main` has **26 planted problems**. The 6 failing tests catch 7 of them, and the rest only show up when
 you read the code against `SPEC.md`. They're ranked below by production impact: how much money or
 trust each one costs, how many applicants it hits, and how quietly it fails.
 
