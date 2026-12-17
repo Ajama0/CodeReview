@@ -59,7 +59,7 @@ class QuoteServiceTest {
             @Override
             public double monthlyPremium(Applicant applicant, Insurer insurer, int age) {
                 if (insurer.getName().equals("Harbour Mutual")) {
-                    throw new IllegalStateException("Harbour Mutual pricing is unavailable");
+                    throw new InsurerUnavailableException("insurer is unavailable");
                 }
                 return super.monthlyPremium(applicant, insurer, age);
             }

@@ -55,7 +55,9 @@ public class UnderwritingEngine {
         }
 
         // R6: smokers are accepted on standard terms, the loading is applied in pricing
-        if (applicant.getSmoker()) {
+        if (applicant.getSmoker()==null) {
+            decision = Decision.ACCEPT;
+        }else{
             System.out.println("Smoker loading will apply for " + applicant.getName()
                     + " born " + applicant.getDateOfBirth());
         }

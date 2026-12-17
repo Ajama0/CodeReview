@@ -2,10 +2,7 @@ package com.protection.quote;
 
 import java.time.LocalDate;
 import java.time.Period;
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 /**
  * Entry point used by the adviser portal. One instance is shared by every request thread.
@@ -47,19 +44,30 @@ public class QuoteService {
         int age = Period.between(applicant.getDateOfBirth(), LocalDate.now()).getYears();
 
         List<Quote> quotes = new ArrayList<>();
-        insurers.parallelStream()
-                .filter(insurer -> applicant.getSumAssured() < insurer.getMaxSumAssured()
-                        && age <= insurer.getMaxAge())
-                .forEach(insurer -> {
-                    double premium = calculator.monthlyPremium(applicant, insurer, age);
-                    quotes.add(new Quote(insurer.getName(), premium, insurer.getRating()));
-                });
+        List<String> unavailableQuotes = new ArrayList<>();
 
-        quotes.sort((a, b) -> (int) (a.getMonthlyPremium() - b.getMonthlyPremium()));
+        for(Insurer insurer : insurers){
+            if(applicant.getSumAssured() > insurer.getMaxSumAssured() || age > insurer.getMaxAge()){
+                continue;
+            }
+            try{
+                double premium = calculator.monthlyPremium(applicant, insurer, age);
+                quotes.add(new Quote(insurer.getName(), premium, insurer.getRating()));
+                /// whatever insurer that caused the exception will be added unavailable
 
-        System.out.println("Quoted " + applicant + ": " + quotes);
+            }catch (RuntimeException e){
+                unavailableQuotes.add(insurer.getName());
 
-        return new QuoteResponse(result.getDecision(), result.getReasons(), quotes, new ArrayList<>(),
-                result.getDecision() == Decision.REFER);
+            }
+        }
+
+
+        quotes.sort(Comparator.comparingDouble(Quote::getMonthlyPremium));
+
+//        List<Quote> rounedQuote = quotes.stream().map(q-> new Quote(q.getInsurerName(), )
+
+
+            return new QuoteResponse(result.getDecision(), result.getReasons(), quotes, unavailableQuotes,
+                    result.getDecision() == Decision.REFER);
     }
 }
